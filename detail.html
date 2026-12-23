@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+
+  <title>괴물충전 | 설치 확인서</title>
+
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+
+  <link rel="stylesheet" href="css/detail.css">
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<header class="detail-header">
+  <div class="header-inner">
+    <div class="brand">🔋 괴물충전</div>
+    <span>설치 확인서</span>
+  </div>
+</header>
+
+<main class="detail-main">
+
+  <div id="loadingState" class="state-card">
+    <div class="spinner"></div>
+    <p>설치 정보를 불러오고 있어요.</p>
+  </div>
+
+  <div id="errorState" class="state-card" hidden>
+    <i data-lucide="circle-alert"></i>
+    <h2>설치 정보를 확인할 수 없어요.</h2>
+    <p id="errorMessage"></p>
+  </div>
+
+  <div id="reportContent" hidden>
+
+    <section class="card">
+      <div class="success-icon">
+        <i data-lucide="check"></i>
+      </div>
+
+      <h1>설치가 완료되었어요</h1>
+
+      <h2 id="storeName" class="store-name"></h2>
+      <p id="address" class="address"></p>
+
+      <div class="info-list">
+        <div class="info-row">
+          <span>설치일</span>
+          <strong id="installDate"></strong>
+        </div>
+
+        <div class="info-row">
+          <span>담당자</span>
+          <strong id="agentName"></strong>
+        </div>
+
+        <div class="info-row">
+          <span>설치 수량</span>
+          <strong id="stationCount"></strong>
+        </div>
+
+        <div class="info-row">
+          <span>특이사항</span>
+          <strong id="memo"></strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-heading">
+        <h2>설치 스테이션</h2>
+        <span id="stationTotal"></span>
+      </div>
+
+      <div id="stationList"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-heading">
+        <h2>설치 사진</h2>
+        <span id="photoTotal"></span>
+      </div>
+
+      <p class="section-description">
+        사진을 누르면 크게 볼 수 있어요.
+      </p>
+
+      <div id="photoGrid" class="photo-grid"></div>
+    </section>
+
+  </div>
+
+  <footer>
+    <strong>괴물충전 · ZAPBEAST</strong>
+    <p>Installation Report</p>
+  </footer>
+
+</main>
+
+<dialog id="photoViewer" class="photo-viewer">
+  <button id="closeViewer" class="viewer-close"
+          aria-label="사진 닫기">
+    <i data-lucide="x"></i>
+  </button>
+
+  <img id="viewerImage" alt="설치 사진 확대">
+
+  <div class="viewer-controls">
+    <button id="prevPhoto" aria-label="이전 사진">
+      <i data-lucide="chevron-left"></i>
+    </button>
+
+    <span id="viewerCounter"></span>
+
+    <button id="nextPhoto" aria-label="다음 사진">
+      <i data-lucide="chevron-right"></i>
+    </button>
+  </div>
+</dialog>
+
+<script type="module" src="js/detail.js"></script>
+
+</body>
+</html>

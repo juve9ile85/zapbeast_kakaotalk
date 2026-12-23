@@ -80,7 +80,11 @@ export async function uploadKakaoImages(photoIds) {
 // 카카오톡 메시지 템플릿 공유
 // ========================================
 
-export function shareInstallation(installation, imageUrls) {
+export function shareInstallation(
+  installation,
+  imageUrls,
+  detailUrl
+) {
   initKakao();
 
   const templateId = Number(KAKAO_CONFIG.templateId);
@@ -117,8 +121,8 @@ export function shareInstallation(installation, imageUrls) {
       IMAGE_URL_3: imageUrls[2] || imageUrls[0],
 
       DETAIL_PATH:
-        "index.html?id=" +
-        encodeURIComponent(installation.id)
+        "zapbeast_kakaotalk/detail.html" +
+        new URL(detailUrl).search
     }
   });
 }

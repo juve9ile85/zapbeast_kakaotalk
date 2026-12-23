@@ -5,3 +5,6 @@ export const KAKAO_CONFIG = {
   javascriptKey: "f82e6b01afec3411df04c846805effde",
   templateId: 140302
 };
+
+export const WEB_BASE_URL =
+  "https://juve9ile85.github.io/zapbeast_kakaotalk/";

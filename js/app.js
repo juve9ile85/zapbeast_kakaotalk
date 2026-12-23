@@ -17,6 +17,7 @@ import {
   uploadKakaoImages,
   shareInstallation
 } from "./kakao.js";
+import { createShareLink } from "./share.js";
 
 console.log("[Firebase] Database:", db.app.name);
 console.log("[Firebase] Auth:", auth.app.name);
@@ -524,7 +525,8 @@ function bindEvents() {
       try {
         shareInstallation(
           installation,
-          preparedShare.imageUrls
+          preparedShare.imageUrls,
+          preparedShare.detailUrl
         );
 
       } catch (error) {
@@ -540,7 +542,10 @@ function bindEvents() {
       `공유 사진 ${photoIds.length}장 준비 중...`;
 
     try {
-      const imageUrls = await uploadKakaoImages(photoIds);
+      const [imageUrls, detailUrl] = await Promise.all([
+        uploadKakaoImages(photoIds),
+        createShareLink(installation.id)
+      ]);
 
       if (
         selectedInstallation !== installation ||
@@ -552,8 +557,11 @@ function bindEvents() {
 
       preparedShare = {
         key: shareKey,
-        imageUrls
+        imageUrls,
+        detailUrl
       };
+
+      console.log("[Share] 상세 링크 준비 완료");
 
       showToast("사진 준비 완료! 공유 버튼을 다시 눌러 주세요.");
 

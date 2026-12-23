@@ -2,7 +2,9 @@ import {
   db,
   auth,
   ref,
-  onValue
+  onValue,
+  set,
+  serverTimestamp
 } from "./firebase.js";
 
 import { initAuth } from "./auth.js";
@@ -33,7 +35,8 @@ let toastTimer = null;
 let selectedPhotoIds = [];
 let preparedShare = null;
 let photoRenderVersion = 0;
-
+let shareHistory = {};
+let unsubscribeShareHistory = null;
 function escapeHtml(value) {
   return String(value ?? "").replace(
     /[&<>"']/g,
@@ -123,7 +126,12 @@ function renderTable() {
   $("emptyState").hidden = data.length !== 0;
 
   $("installationTable").innerHTML = data.map(item => `
-        <tr data-id="${escapeHtml(item.id)}">
+        <tr
+    data-id="${escapeHtml(item.id)}"
+    class="${isShared(item.id)
+    ? "row-shared"
+    : "row-unshared"}"
+>
             <td>${escapeHtml(item.date.replaceAll("-", "."))}</td>
 
             <td class="store-name">
@@ -147,11 +155,18 @@ function renderTable() {
             </td>
 
             <td>
-                <button class="share-small"
-                        data-share="${escapeHtml(item.id)}">
-                    <i data-lucide="message-circle"></i>
-                    공유
-                </button>
+                <button
+    class="share-small ${isShared(item.id)
+    ? "share-completed"
+    : ""}"
+    data-share="${escapeHtml(item.id)}"
+>
+    <i data-lucide="${isShared(item.id)
+    ? "check-circle"
+    : "message-circle"}"></i>
+
+    ${isShared(item.id) ? "완료" : "공유"}
+</button>
             </td>
         </tr>
     `).join("");
@@ -239,6 +254,7 @@ function openDetail(id) {
   renderIcons();
   void renderInstallationPhotos(item);
   $("closeDrawer").focus();
+  updateShareStatusButton();
 }
 
 async function renderInstallationPhotos(item) {
@@ -494,6 +510,30 @@ function bindEvents() {
     renderTable();
     showToast("샘플 데이터를 갱신했어요.");
   });
+  $("shareStatusBtn").addEventListener("click", async () => {
+    if (!selectedInstallation) return;
+
+    const id = selectedInstallation.id;
+
+    try {
+      if (isShared(id)) {
+        await resetSharedStatus(id);
+
+        showToast("미공유 상태로 변경했어요.");
+
+      } else {
+        await markAsShared(id);
+
+        showToast("공유 완료 처리했어요.");
+      }
+
+      updateShareStatusButton();
+
+    } catch (error) {
+      console.error("[ShareHistory]", error);
+      showToast("공유 상태를 변경하지 못했어요.");
+    }
+  });
 
 
 
@@ -568,6 +608,73 @@ function bindEvents() {
   });
 }
 
+function updateShareStatusButton() {
+  const button = $("shareStatusBtn");
+
+  const shared = selectedInstallation &&
+    isShared(selectedInstallation.id);
+
+  button.innerHTML = `
+        <i data-lucide="${shared
+    ? "undo-2"
+    : "check-circle"}"></i>
+
+        ${shared
+    ? "공유 완료 취소"
+    : "공유 완료 처리"}
+    `;
+
+  renderIcons();
+}
+
+function subscribeShareHistory() {
+  unsubscribeShareHistory?.();
+
+  unsubscribeShareHistory = onValue(
+    ref(db, "shareHistory"),
+
+    snapshot => {
+      shareHistory = snapshot.val() || {};
+
+      renderTable();
+
+      // 상세 패널 공유 상태 버튼 갱신
+      updateShareStatusButton();
+    },
+
+    error => {
+      console.error("[ShareHistory]", error);
+    }
+  );
+}
+
+function isShared(installationId) {
+  return shareHistory[installationId]?.shared === true;
+}
+
+async function markAsShared(installationId) {
+  const user = auth.currentUser;
+
+  if (!user) {
+    throw new Error("로그인이 필요해요.");
+  }
+
+  await set(
+    ref(db, `shareHistory/${installationId}`),
+    {
+      shared: true,
+      sharedAt: serverTimestamp(),
+      sharedBy: user.uid
+    }
+  );
+}
+
+async function resetSharedStatus(installationId) {
+  await set(
+    ref(db, `shareHistory/${installationId}`),
+    null
+  );
+}
 function subscribeInstallations() {
   unsubscribeInstallations?.();
 
@@ -646,6 +753,9 @@ function clearInstallations() {
   renderStats();
   renderTable();
   clearPhotoCache();
+  unsubscribeShareHistory?.();
+  unsubscribeShareHistory = null;
+  shareHistory = {};
 }
 
 function init() {
@@ -661,7 +771,10 @@ function init() {
   renderIcons();
 
   initAuth(
-    subscribeInstallations,
+    () => {
+      subscribeShareHistory();
+      subscribeInstallations();
+    },
     clearInstallations
   );
 }

@@ -809,3 +809,64 @@ body.auth-locked > :not(.login-screen):not(script) {
     transform: rotate(360deg);
   }
 }
+/* ========================================
+   카카오톡 공유 상태
+======================================== */
+
+/* 미공유 설치 건 */
+tbody tr.row-unshared {
+  background: #fff9e6;
+}
+
+tbody tr.row-unshared:hover {
+  background: #fff2c6;
+}
+
+/* 공유 완료 설치 건 */
+tbody tr.row-shared {
+  background: #ffffff;
+}
+
+tbody tr.row-shared td:not(:last-child),
+tbody tr.row-shared .store-name {
+  color: #a0a8b3;
+  text-decoration: line-through;
+  text-decoration-color: #b0b8c1;
+}
+
+tbody tr.row-shared:hover {
+  background: #f7f8fa;
+}
+
+/* 공유 완료 버튼 */
+.share-small.share-completed {
+  background: #f2f4f6;
+  color: #8b95a1;
+}
+
+.share-small.share-completed:hover {
+  background: #e5e8eb;
+}
+
+/* 상세 패널 공유 상태 변경 */
+.share-status-button {
+  width: 100%;
+  height: 44px;
+  margin-top: 10px;
+  border-radius: 10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  background: #f2f4f6;
+  color: #6b7684;
+
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.share-status-button:hover {
+  background: #e5e8eb;
+}

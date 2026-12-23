@@ -6,7 +6,9 @@ import {
   getDatabase,
   ref,
   get,
-  onValue
+  onValue,
+  set,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-database.js";
 
 import {
@@ -39,7 +41,9 @@ export {
   onValue,
   signInWithEmailAndPassword,
   signOut,
-  onAuthStateChanged
+  onAuthStateChanged,
+  set,
+  serverTimestamp
 };
 
 console.log("[Firebase] SDK 초기화 완료");

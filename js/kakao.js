@@ -99,7 +99,6 @@ export function shareInstallation(
 
   window.Kakao.Share.sendCustom({
     templateId,
-    installTalk: false,
 
     templateArgs: {
       STORE_NAME: installation.storeName || "",

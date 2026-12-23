@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>PING_QR | 설치 관리</title>
+
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script
+    src="https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js"
+    integrity="sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj"
+    crossorigin="anonymous">
+  </script>
+</head>
+<body class="auth-locked">
+<section class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
+      PING<span>_QR</span>
+    </div>
+
+    <p class="login-subtitle">
+      스테이션 설치 관리 시스템
+    </p>
+
+    <form id="loginForm">
+      <label for="loginEmail">이메일</label>
+      <input type="email"
+             id="loginEmail"
+             placeholder="이메일을 입력해 주세요"
+             autocomplete="username"
+             required>
+
+      <label for="loginPassword">비밀번호</label>
+      <input type="password"
+             id="loginPassword"
+             placeholder="비밀번호를 입력해 주세요"
+             autocomplete="current-password"
+             required>
+
+      <button type="submit" id="loginBtn">
+        로그인
+      </button>
+
+      <p id="loginError" class="login-error"></p>
+    </form>
+
+    <p class="login-footer">
+      PING_QR · Installation Management
+    </p>
+  </div>
+</section>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="logo">PING<span>_QR</span></span>
+      <span class="brand-label">설치 관리</span>
+    </div>
+
+    <div class="header-actions">
+      <button class="icon-button" id="refreshBtn"
+              aria-label="새로고침">
+        <i data-lucide="refresh-cw"></i>
+      </button>
+
+      <div class="profile">
+        <i data-lucide="circle-user-round"></i>
+        <span>관리자</span>
+      </div>
+
+      <button class="icon-button"
+              id="logoutBtn"
+              title="로그아웃">
+        <i data-lucide="log-out"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="app-main">
+
+  <section class="page-heading">
+    <div>
+      <h1>설치 관리</h1>
+      <p>현장 설치 내역을 확인하고 공유하세요.</p>
+    </div>
+    <span class="today" id="today"></span>
+  </section>
+
+  <section class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-label">
+        <i data-lucide="store"></i>
+        설치 매장
+      </div>
+      <div class="stat-value">
+        <strong id="storeCount">0</strong>곳
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-label">
+        <i data-lucide="qr-code"></i>
+        설치 스테이션
+      </div>
+      <div class="stat-value">
+        <strong id="stationCount">0</strong>대
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-label">
+        <i data-lucide="images"></i>
+        설치 사진
+      </div>
+      <div class="stat-value">
+        <strong id="photoCount">0</strong>장
+      </div>
+    </article>
+  </section>
+
+  <section class="table-card">
+
+    <div class="table-heading">
+      <h2>설치 내역</h2>
+      <span id="resultCount"></span>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <i data-lucide="search"></i>
+        <input type="search"
+               id="searchInput"
+               placeholder="매장명, 주소, 기기번호 검색">
+      </div>
+
+      <select id="agentFilter">
+        <option value="">전체 담당자</option>
+        <option value="박재영">박재영</option>
+        <option value="신형준">신형준</option>
+        <option value="부산지사">부산지사</option>
+      </select>
+
+      <input type="date" id="dateFilter">
+
+      <button class="secondary-button"
+              id="resetBtn">
+        <i data-lucide="rotate-ccw"></i>
+        초기화
+      </button>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+        <tr>
+          <th>설치일</th>
+          <th>매장명</th>
+          <th>담당자</th>
+          <th>주소</th>
+          <th>설치 대수</th>
+          <th>사진</th>
+          <th>공유</th>
+        </tr>
+        </thead>
+
+        <tbody id="installationTable"></tbody>
+      </table>
+    </div>
+
+    <div class="empty-state" id="emptyState" hidden>
+      <i data-lucide="search-x"></i>
+      <strong>설치 내역이 없어요</strong>
+      <span>검색 조건을 변경해 주세요.</span>
+    </div>
+
+  </section>
+
+  <footer>
+    PING_QR · Installation Management
+  </footer>
+
+</main>
+
+<div class="drawer-overlay" id="drawerOverlay"></div>
+
+<aside class="detail-drawer"
+       id="detailDrawer"
+       aria-hidden="true">
+
+  <div class="drawer-header">
+    <h2>설치 상세 정보</h2>
+
+    <button class="icon-button" id="closeDrawer"
+            aria-label="닫기">
+      <i data-lucide="x"></i>
+    </button>
+  </div>
+
+  <div class="drawer-body" id="drawerBody"></div>
+
+  <div class="drawer-footer">
+    <button class="kakao-button" id="shareBtn">
+      <i data-lucide="message-circle"></i>
+      카카오톡 공유하기
+    </button>
+  </div>
+
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module" src="js/app.js"></script>
+
+</body>
+</html>

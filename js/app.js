@@ -416,18 +416,9 @@ function closeDetail() {
 function updateShareButton() {
   const button = $("shareBtn");
 
-  const key =
-    `${selectedInstallation?.id}:${selectedPhotoIds.join(",")}`;
-
-  const ready = preparedShare?.key === key;
-
   button.innerHTML = `
         <i data-lucide="message-circle"></i>
-        ${
-    ready
-      ? "사진 준비 완료 · 공유하기"
-      : `카카오톡 공유하기 (${selectedPhotoIds.length}장)`
-  }
+        카카오톡 공유하기 (${selectedPhotoIds.length}장)
     `;
 
   renderIcons();
@@ -521,56 +512,47 @@ function bindEvents() {
     const shareKey =
       `${installation.id}:${photoIds.join(",")}`;
 
-    if (preparedShare?.key === shareKey) {
-      try {
-        shareInstallation(
-          installation,
-          preparedShare.imageUrls,
-          preparedShare.detailUrl
-        );
-
-      } catch (error) {
-        console.error("[Kakao]", error);
-        showToast(error.message);
-      }
-
-      return;
-    }
-
     button.disabled = true;
-    button.textContent =
-      `공유 사진 ${photoIds.length}장 준비 중...`;
+    button.textContent = "카카오톡 공유 준비 중...";
 
     try {
-      const [imageUrls, detailUrl] = await Promise.all([
-        uploadKakaoImages(photoIds),
-        createShareLink(installation.id)
-      ]);
+      // 기존에 준비된 사진과 링크 재사용
+      if (preparedShare?.key !== shareKey) {
 
-      if (
-        selectedInstallation !== installation ||
-        selectedPhotoIds.join(",") !== photoIds.join(",") ||
-        !auth.currentUser
-      ) {
-        return;
+        const [imageUrls, detailUrl] = await Promise.all([
+          uploadKakaoImages(photoIds),
+          createShareLink(installation.id)
+        ]);
+
+        // 준비 도중 선택한 설치 건이나 사진이 변경된 경우 중단
+        if (
+          selectedInstallation !== installation ||
+          selectedPhotoIds.join(",") !== photoIds.join(",") ||
+          !auth.currentUser
+        ) {
+          return;
+        }
+
+        preparedShare = {
+          key: shareKey,
+          imageUrls,
+          detailUrl
+        };
       }
 
-      preparedShare = {
-        key: shareKey,
-        imageUrls,
-        detailUrl
-      };
-
-      console.log("[Share] 상세 링크 준비 완료");
-
-      showToast("사진 준비 완료! 공유 버튼을 다시 눌러 주세요.");
+      // 준비 완료 후 즉시 카카오톡 공유 실행
+      shareInstallation(
+        installation,
+        preparedShare.imageUrls,
+        preparedShare.detailUrl
+      );
 
     } catch (error) {
       console.error("[Kakao]", error);
 
       showToast(
         error.message ||
-        "카카오톡 공유 준비에 실패했어요."
+        "카카오톡 공유에 실패했어요."
       );
 
     } finally {
